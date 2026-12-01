@@ -6,6 +6,7 @@ const icon={phone:'<path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 
 const svg=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${icon[k]}</svg>`;
 const esc=v=>String(v??'Unavailable').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let expanded=false,contact='phone',retryMessage='';
+let variation=new URLSearchParams(location.search).get('variation')==='2'?'2':'1';
 const select=document.querySelector('#scenario');
 scenarioOrder.forEach(k=>select.add(new Option(data[k].label,k)));select.value='scheduled';
 const pct=v=>v===null?'—':v+'%';
@@ -22,10 +23,49 @@ function render(){const key=select.value,d=data[key],learning=getLearning(d),fal
  const learningDetails=notEnrolled?'':`<section><h3>Learning activity</h3><dl class="learning-list">${[['Latest mock score',pct(learning.latest)],['Latest mock date',learning.latestDate||'—'],['Practice sets',learning.practice??'—'],['Questions attempted',learning.questions??'—'],['Practice accuracy',pct(learning.accuracy)]].map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="learning-note">${learning.available?'Preparation benchmark: 50%. Mock scores are separate from your official NISM result.':'Learning information is currently unavailable. Missing activity is not counted as zero.'}</p></section>`;
  const history=previous.length?`<section class="history"><h3>Previous exam attempts</h3><p>Official exam history before the current sitting. Sample records.</p><div class="table-scroll"><table><thead><tr><th scope="col">Attempt</th><th scope="col">Date</th><th scope="col">Certification</th><th scope="col">Result</th></tr></thead><tbody>${previous.map(p=>`<tr><td>${p.attempt}</td><td>${p.date}</td><td>${p.certification}</td><td><span class="badge danger">${p.result}</span></td></tr>`).join('')}</tbody></table></div></section>`:'';
  document.querySelector('#app').innerHTML=stepper+`<div class="layout ${expanded?'expanded':''} ${fallback?'fallback-space':''}"><section class="standing" aria-labelledby="standing-title"><div class="overview"><div class="eyebrow">${fallback?'':`<span>Step ${d.step+1} of 7</span>`}<span class="badge ${d.tone}">${svg(d.tone==='success'?'check':d.tone==='danger'?'alert':'clock')}${esc(d.sub)}</span></div><h2 id="standing-title">${esc(d.headline)}</h2><p class="intro">${esc(d.description)}</p>${mockSummary}<section class="next"><h3>What’s next</h3><p>${esc(d.next)}</p><div class="actions">${mainAction(d)}${notEnrolled?'':`<button class="text-link toggle ${expanded?'':'nudge'}" id="toggle" aria-expanded="${expanded}" aria-controls="journey-details"><span>${expanded?'Hide details':'View details'}</span><span class="chevron" aria-hidden="true">⌄</span></button>`}</div><p class="retry-feedback ${retryMessage?'':'hidden'}" role="status" id="retry-message">${esc(retryMessage)}</p></section></div>${notEnrolled?'':`<div class="details" id="journey-details" ${expanded?'':'inert'}><div class="detail-clip"><div class="detail-content"><section><h3>${detailTitle}</h3>${fieldsMarkup(stageFields(key))}${feedback}${helpText?`<p class="stage-help">${helpText}</p>`:''}${d.step>=4?`<a class="text-link extra-action" href="${nism}" target="_blank" rel="noopener">View NISM result</a>`:''}</section>${learningDetails}${history}</div><div class="sync">${fallback?'NISM status not verified.':'NISM updated 4 Nov 2026, 10:30 AM IST.'} ${learning.available?'Learning updated 12 Oct 2026.':'Learning update unavailable.'}</div></div></div>`}</section><aside class="aside">${notEnrolled?'':`<section class="course-card"><h2>NISM Series V-A course</h2><div class="course-label"><span>Course progress</span><strong>${pct(learning.progress)}</strong></div>${learning.available?`<div class="course-track" role="progressbar" aria-label="Course completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${learning.progress}"><i style="width:${learning.progress}%"></i></div>`:''}<p>${learning.available?`${learning.modules} of 8 modules completed<br>${learning.progress===100?'Completed · Revisit your learning anytime.':learning.progress===0?'Not started · Begin with the investment landscape.':'In progress · Pick up where you left off.'}`:'Currently unavailable. Your RM can help with course access.'}</p>${learning.available?academyLink(learning.progress===100?'Review course':learning.progress===0?'Start course':'Continue course'):'<button class="text-link" data-action="rm">Get access help</button>'}</section>`}<section class="rm-card" id="rm-card" tabindex="-1" aria-label="Your relationship manager"><div class="rm-top"><div><div class="rm-kicker">Your Relationship Manager</div><div class="rm-name">Mohammad Mohtasham Shaikh</div></div><span class="rm-avatar" aria-hidden="true">MS</span></div><div class="rm-tools" role="group" aria-label="Choose contact method">${['email','phone','whatsapp'].map(t=>`<button aria-label="Show ${t==='phone'?'phone number':t==='email'?'email address':'WhatsApp contact'}" aria-pressed="${contact===t}" data-contact="${t}">${svg(t)}</button>`).join('')}</div><a id="rm-destination" class="rm-destination" href="${esc(contactHref(contact))}" ${contact==='whatsapp'?'target="_blank" rel="noopener"':''}>${contact==='whatsapp'?'Chat on WhatsApp':esc(config[contact])}</a><div class="rm-expand" ${expanded?'':'inert'}><div><p class="rm-help">${esc(d.rm)}</p><div class="rm-full" id="rm-full">${fullContacts()}</div></div></div></section></aside></div>`;
+ applyVariation(key);
  bind();
 }
+// Reuse the same content nodes in both layouts so values and actions never diverge.
+function applyVariation(key){
+ const layout=document.querySelector('.layout');
+ layout.classList.toggle('variation-two',variation==='2');
+ document.querySelectorAll('[data-variation]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variation===variation)));
+ if(variation!=='2'||key==='notin')return;
+ const overview=layout.querySelector('.overview');
+ const content=layout.querySelector('.detail-content');
+ const stage=content.querySelector('section');
+ stage.classList.add('stage-summary');
+ overview.insertBefore(stage,overview.querySelector('.next'));
+ const course=layout.querySelector('.course-card');
+ const mocks=layout.querySelector('.mock-summary');
+ const aside=layout.querySelector('.aside');
+ const mockHeading=document.createElement('h2');
+ mockHeading.textContent='NISM mock tests';
+ mocks.prepend(mockHeading);
+ aside.insertBefore(mocks,course);
+ course.classList.add('learning-horizontal');
+ content.prepend(course);
+ content.classList.add('learning-cards');
+ const activity=content.querySelector('section:not(.course-card):not(.history)');
+ activity.classList.add('activity-card');
+ if(key==='scheduled')overview.querySelector('.intro').textContent='Your booking is confirmed. Keep your exam details handy as you prepare for your sitting.';
+ if(key==='disapproved')overview.querySelector('.intro').textContent='NISM has shared feedback on your documents. Review it below before resubmitting.';
+ if(key==='scheduled')overview.querySelector('.next p').textContent='Continue preparing and check your booking and centre on NISM.';
+ if(key==='rebooked')overview.querySelector('.next p').textContent='Review your preparation and practise mocks before your next sitting.';
+ const toggle=layout.querySelector('#toggle');
+ toggle.querySelector('span').textContent=expanded?'Hide learning details':'View learning details';
+}
+function setVariation(value){
+ variation=value;
+ const url=new URL(location.href);
+ url.searchParams.set('variation',value);
+ history.replaceState(null,'',url);
+ render();
+}
 function fullContacts(){return ['phone','whatsapp','email'].filter(t=>t!==contact).map(t=>`<a href="${esc(contactHref(t))}" ${t==='whatsapp'?'target="_blank" rel="noopener"':''}>${t==='phone'?'Call: '+esc(config.phone):t==='email'?esc(config.email):'WhatsApp: '+esc(config.whatsapp)}</a>`).join('')}
-function setExpanded(value){expanded=value;const layout=document.querySelector('.layout');layout?.classList.toggle('expanded',value);const rmDetails=document.querySelector('.rm-expand');if(rmDetails)rmDetails.inert=!value;const details=document.querySelector('#journey-details');if(details)details.inert=!value;const toggle=document.querySelector('#toggle');if(toggle){toggle.setAttribute('aria-expanded',String(value));toggle.classList.remove('nudge');toggle.querySelector('span').textContent=value?'Hide details':'View details'}}
+function setExpanded(value){expanded=value;const layout=document.querySelector('.layout');layout?.classList.toggle('expanded',value);const rmDetails=document.querySelector('.rm-expand');if(rmDetails)rmDetails.inert=!value;const details=document.querySelector('#journey-details');if(details)details.inert=!value;const toggle=document.querySelector('#toggle');if(toggle){toggle.setAttribute('aria-expanded',String(value));toggle.classList.remove('nudge');toggle.querySelector('span').textContent=variation==='2'?(value?'Hide learning details':'View learning details'):(value?'Hide details':'View details')}}
 function bind(){document.querySelector('#toggle')?.addEventListener('click',()=>setExpanded(!expanded));document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.action;if(a==='rm'){setExpanded(true);document.querySelector('#rm-card').focus({preventScroll:true});document.querySelector('#rm-card').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}else if(a==='settings')openSettings();else if(a==='retry'){b.disabled=true;b.textContent='Checking…';setTimeout(()=>{b.disabled=false;b.textContent='Try again';retryMessage='This is a preview; no live API is connected. Choose another preview state to explore recovery.';const el=document.querySelector('#retry-message');el.textContent=retryMessage;el.classList.remove('hidden')},500)}}));document.querySelectorAll('[data-contact]').forEach(b=>b.addEventListener('click',()=>{contact=b.dataset.contact;document.querySelectorAll('[data-contact]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.contact===contact)));const a=document.querySelector('#rm-destination');a.href=contactHref(contact);a.textContent=contact==='whatsapp'?'Chat on WhatsApp':config[contact];if(contact==='whatsapp'){a.target='_blank';a.rel='noopener'}else{a.removeAttribute('target');a.removeAttribute('rel')}document.querySelector('#rm-full').innerHTML=fullContacts()}))}
 function openSettings(){Object.keys(config).forEach(k=>document.querySelector('#'+k).value=config[k]);document.querySelector('#link-error').textContent='';document.querySelector('#links').showModal()}
+document.querySelectorAll('[data-variation]').forEach(b=>b.onclick=()=>setVariation(b.dataset.variation));
 select.onchange=()=>{expanded=false;retryMessage='';render()};document.querySelector('#settings').onclick=openSettings;document.querySelector('#cancel').onclick=()=>document.querySelector('#links').close();document.querySelector('#link-form').onsubmit=e=>{e.preventDefault();const next=Object.fromEntries(Object.keys(config).map(k=>[k,document.querySelector('#'+k).value.trim()]));if(!/^https:\/\//.test(next.academy)){document.querySelector('#link-error').textContent='Enter an HTTPS Wealth Academy URL.';return}Object.assign(config,next);try{localStorage.setItem('wealthy-destinations-v2',JSON.stringify(config))}catch{}document.querySelector('#links').close();render()};render();

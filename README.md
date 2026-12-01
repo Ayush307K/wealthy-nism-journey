@@ -35,3 +35,9 @@ NISM actions open https://cert.nism.ac.in/ . Course and mock actions open https:
 - `app.js`: rendering and interactions
 
 Production integration should replace the fixtures, map the actual API status contract, wire retry to the API request, and use independent authenticated learning and assigned-RM data. Do not infer exam attendance or failure from dates or missing data.
+
+## Design variations
+
+The page defaults to the preserved Variation 1. Use the top switch or `?variation=2` to open Variation 2.
+
+Variation 2 shows stage details upfront in the centre, moves the best mock score and mocks taken to the blue sidebar card, and places course progress and learning activity in two horizontal cards inside the expansion. The same content nodes and actions are reused without duplicate metrics. Changing variation preserves the selected journey state and expansion state.
