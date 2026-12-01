@@ -45,7 +45,7 @@ const fallbackCopy={
 Object.entries(fallbackCopy).forEach(([key,value])=>{data[key]={...value,step:-1,course:key==='allUnavailable'||key==='notin'?null:62.5,mocks:key==='allUnavailable'||key==='notin'?null:4,rm:key==='credentials'?'Your RM can help you check your NISM login details and resolve the access issue.':'Your RM can help confirm your journey status and guide your next step.'}});
 const scenarioOrder=['added','pending','disapproved','approved','missing','scheduled','bookingMissing','result','failed','retakeUnknown','absent','rebooked','cleared','applied','attached','unknown','error','empty','credentials','allUnavailable','notin'];
 const milestones=['Programme started','NISM profile created','NISM profile approved','NISM exam','Exam cleared','ARN application submitted','ARN attached'];
-function resolveJourney(response){
+function resolvePreviewJourney(response){
  if(response?.code==='INVALID_CREDENTIALS')return 'credentials';
  if(response?.error || response?.ok===false)return 'error';
  if(response?.enrolled===false)return 'notin';
@@ -53,12 +53,12 @@ function resolveJourney(response){
  const key=response.journey.status;
  return scenarioOrder.includes(key)&&data[key].step>=0?key:'unknown';
 }
-function getLearning(state){
+function getPreviewLearning(state){
  if(state.course===null)return {available:false,progress:null,best:null,latest:null,mocks:null,practice:null,questions:null,accuracy:null,latestDate:null,modules:null};
  const hasMocks=state.mocks>0;
  return {available:true,progress:state.course,best:hasMocks?78:null,latest:hasMocks?72:null,mocks:state.mocks,practice:hasMocks?15:0,questions:hasMocks?450:0,accuracy:hasMocks?74.2:null,latestDate:hasMocks?'12 Oct 2026':null,modules:Math.floor(state.course/100*8)};
 }
-function stageFields(key){
+function previewStageFields(key){
  const d=data[key];
  if(d.step<0)return [['Source','NISM journey status'],['Learning data',key==='allUnavailable'?'Unavailable':'Separate from journey status']];
  const f=[[d.date,d.noBookingDetails?'Unavailable':d.dateValue]];
@@ -72,4 +72,68 @@ function stageFields(key){
 data.rebooked.previousAttempts=[{attempt:1,date:'20 Oct 2026',certification:'NISM Series V-A',result:'Not cleared'}];
 function examHistory(key){
  return data[key].previousAttempts || [];
+}
+
+// Anonymous preview fixtures: no partner records or personal data are imported.
+Object.assign(data.disapproved,{date:'Profile created on',description:'Your profile needs corrections. Check NISM for the feedback before resubmitting.',info:'Rejection feedback is not available in this data. Check your profile on NISM.'});
+Object.assign(data.result,{sub:'Result unavailable',label:'Exam completed · Result unavailable',description:'Attendance is confirmed, but the official result is unavailable.',next:'Check your official result on NISM or ask your RM for help.'});
+Object.assign(data.retakeUnknown,{sub:'Exam outcome unconfirmed',label:'Exam completed · Outcome unconfirmed',headline:'Your exam outcome needs confirmation',description:'The exam is marked completed, but attendance and result are unavailable.',next:'Check your official result before planning another attempt.'});
+Object.assign(data.rebooked,{sub:'Next attempt booked',label:'Next attempt booked · Attempt 3',attempt:3});
+data.profileUnknown={...data.pending,label:'Profile created · Approval unavailable',sub:'Approval status unavailable',headline:'Check your profile approval status',description:'Your profile is created, but its approval status could not be confirmed.',next:'Check your profile status on NISM. You can continue learning meanwhile.',cta:'Check profile status',rm:'Your RM can help confirm approval or resolve a NISM access issue.'};
+data.refunded={...data.retakeUnknown,label:'Exam booking · Refunded',sub:'Exam booking refunded',headline:'Your exam booking is marked refunded',description:'This booking has a refunded status. It does not mean you failed the exam.',next:'Check the booking on NISM and connect with your RM before booking again.',cta:'Check booking on NISM',date:'Booking date',noBookingDetails:false,rm:'Your RM can help you verify the refunded booking and plan the next step.'};
+data.rescheduled={...data.scheduled,label:'Exam booking · Rescheduled',sub:'Exam rescheduled',headline:'Your exam date has changed',description:'Your booking has been rescheduled. Check the current date and centre before your exam.',next:'Review your updated booking on NISM and prepare for your new date.',cta:'View updated booking',reschedules:1};
+data.verification={...data.unknown,label:'Journey · Needs verification',sub:'Journey update needs verification',headline:'Let’s confirm your next step',description:'The available journey information does not agree. Your RM can help verify the latest update.',next:'Connect with your RM before acting on an unconfirmed stage.',rm:'Please ask your RM to verify the current journey stage and exam record.'};
+data.credentialWarning={...data.approved,label:'Profile approved · Login needs attention',accessWarning:true,description:'Your last confirmed profile status is approved. We cannot verify newer updates until the login issue is resolved.',rm:'Connect with your RM to check your NISM login details.'};
+data.rebooked.previousAttempts=[{attempt:1,date:'10 Sep 2026',certification:'NISM Series V-A',result:'Not cleared'},{attempt:2,date:'20 Oct 2026',certification:'NISM Series V-A',result:'Not cleared'}];
+scenarioOrder.splice(scenarioOrder.indexOf('pending')+1,0,'profileUnknown');
+scenarioOrder.splice(scenarioOrder.indexOf('scheduled')+1,0,'rescheduled');
+scenarioOrder.splice(scenarioOrder.indexOf('failed')+1,0,'refunded');
+scenarioOrder.push('verification','credentialWarning');
+
+function resolveJourney(response){
+ const r=response?.journey;
+ if(response?.enrolled===false)return 'notin';
+ if(!r||!Object.keys(r).length)return resolvePreviewJourney(response);
+ if(r.source_conflict)return 'verification';
+ // Confirmed later milestones must not regress because an older exam differs.
+ if(r.arn_attached_at||r.status==='arn_attached')return 'attached';
+ if(r.arn_applied_at||r.status==='arn_applied')return 'applied';
+ if(r.passed_at||r.status==='exam_cleared')return 'cleared';
+ if(r.state==='refunded')return 'refunded';
+ if(r.state==='scheduled'||r.status==='exam_scheduled'){
+  if(!r.exam_at||!r.centre)return 'bookingMissing';
+  if(r.reschedule_count>0)return 'rescheduled';
+  return r.attempt_no>1?'rebooked':'scheduled';
+ }
+ if(r.outcome==='pass')return 'cleared';
+ if(r.outcome==='not_appeared'||r.attendance==='absentIcon')return 'absent';
+ if(r.outcome==='fail')return ['nism_profile_created','added'].includes(r.status)?'verification':'failed';
+ if(r.state==='completed'||r.status==='exam_failed')return r.attendance==='Appeared'?'result':'retakeUnknown';
+ if(r.status==='nism_profile_created')return r.profile_status==='PENDING'?'pending':r.profile_status==='DISAPPROVED'?'disapproved':r.profile_status==='APPROVED'?'approved':'profileUnknown';
+ if(r.status==='nism_profile_approved')return 'approved';
+ return resolvePreviewJourney(response);
+}
+function needsCredentialHelp(record){
+ return Boolean(record?.credential_invalid_at&&(!record.last_login_ok_at||Date.parse(record.credential_invalid_at)>=Date.parse(record.last_login_ok_at)));
+}
+function getLearning(state){
+ const l=getPreviewLearning(state);
+ // Questions and modules cannot be derived from practice sets or percentages.
+ l.questions=state.questionsAttempted??null;l.modules=null;
+ if(state.learning)return {...l,...state.learning};
+ return l;
+}
+function stageFields(key){
+ const d=data[key];
+ if(d.step<0)return [['Journey update','Not confirmed'],['Next step','Contact your RM']];
+ const fields=[[d.date,d.noBookingDetails?'Unavailable':d.dateValue]];
+ if(d.step===0)return [['Profile creation','Not started'],['Assistance','Onboarding RM']];
+ if(d.step===1||d.step===2)fields.push(['NISM email','Unavailable']);
+ if(d.step===3){
+  fields.push(['Test centre',d.noBookingDetails?'Unavailable':'Bengaluru · Demo centre'],['Attempt',d.noBookingDetails?'Not confirmed':d.attempt||1]);
+  if(key==='rescheduled')fields.push(['Rescheduled',d.reschedules+' time']);
+  if(key==='result')fields.push(['Attendance','Appeared']);
+  if(key==='retakeUnknown')fields.push(['Attendance','Not confirmed']);
+ }
+ return fields;
 }

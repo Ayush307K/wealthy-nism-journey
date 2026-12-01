@@ -8,3 +8,12 @@
 @media(max-width:1100px){.page-heading{flex-wrap:wrap}.variation-picker{margin-left:0}.variation-two .stage-summary .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.variation-two .learning-cards{grid-template-columns:1fr}.variation-two .learning-horizontal{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.variation-two .learning-horizontal h2{grid-column:1/-1}.variation-two .learning-horizontal .course-label{grid-column:1;margin-top:0}.variation-two .learning-horizontal .course-track{grid-column:1}.variation-two .learning-horizontal p{grid-column:2;grid-row:2/4;margin:0}.variation-two .learning-horizontal>a,.variation-two .learning-horizontal>button{grid-column:1/-1;justify-self:start}.variation-two .activity-card .learning-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.variation-picker{margin-left:0}.variation-two .stage-summary{padding:14px}.variation-two .learning-cards{padding:17px;gap:14px}.variation-two .activity-card .learning-list{grid-template-columns:repeat(2,minmax(0,1fr))}.variation-two .learning-horizontal{display:block}.variation-two .learning-horizontal .course-label{margin-top:0}.variation-two .learning-horizontal p{margin:0 0 12px}.variation-two .aside>.mock-summary{padding:19px}.variation-two .mock-summary .score{font-size:34px}}
 @media(max-width:700px){.step-label{overflow-wrap:anywhere}.variation-two .stage-summary .fields{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+
+/* Compact activity grid shared by both variations and every viewport. */
+.learning-list,.variation-two .activity-card .learning-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.learning-list div,.variation-two .activity-card .learning-list div{display:block}
+.learning-list dt,.variation-two .activity-card .learning-list dt{font-size:13px;margin:0;line-height:1.4}
+.learning-list dd,.variation-two .activity-card .learning-list dd{text-align:left;margin:4px 0 0;font-size:14px}
+.learning-list div:last-child{grid-column:1/-1}
+.variation-two .activity-card{padding:16px}.variation-two .activity-card h3{margin-bottom:14px}
+.learning-note{margin-top:13px;padding-top:10px}.access-warning{padding:12px;background:#fff7e8;border-radius:6px;font-size:14px;line-height:1.6}.access-warning strong{display:block;color:var(--amber)}
