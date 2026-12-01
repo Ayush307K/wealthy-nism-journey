@@ -1,0 +1,75 @@
+const titles=['Programme started','Profile created','Profile approved','NISM exam','Exam cleared','ARN application','ARN attached'];
+const data={
+added:{label:'Just added',step:0,sub:'Profile setup needed',tone:'info',next:'Create your NISM profile. Your onboarding RM can help.',cta:'Create NISM profile',hint:'Opens NISM',date:'Added on',dateValue:'4 Nov 2026',rm:'Need help creating your NISM profile? Connect with your onboarding RM.',info:'Create your profile on NISM or ask your onboarding RM to guide you.',course:0,mocks:0},
+pending:{label:'Profile created · Awaiting approval',step:1,sub:'Awaiting approval',tone:'waiting',next:'Start preparing while NISM reviews your profile.',cta:'Check profile approval',hint:'Opens NISM',date:'Submitted on',dateValue:'2 Nov 2026',rm:'Your RM can answer questions about your profile review.',info:'Your profile has been submitted. Continue your course and prepare for mock tests while approval is pending.',course:24,mocks:0},
+disapproved:{label:'Profile created · Disapproved',step:1,sub:'Profile disapproved',tone:'danger',next:'Correct your profile documents and resubmit on NISM.',cta:'Correct NISM profile',hint:'Opens NISM',date:'Feedback received',dateValue:'3 Nov 2026',rm:'Your profile needs corrections. Connect with your RM for document assistance.',info:'Photograph does not meet specifications. Signature is not legible. Share revised documents with your RM if you need help.',course:24,mocks:0},
+approved:{label:'Profile approved · Book exam',step:2,sub:'Profile approved',tone:'success',next:'Choose your exam date and test centre on NISM.',cta:'Book NISM exam',hint:'Opens NISM',date:'Approved on',dateValue:'3 Nov 2026',rm:'Your RM can help you understand exam booking and the preparation process.',info:'Your profile is approved. Book your NISM Series V-A examination when you’re ready.',course:62.5,mocks:4},
+missing:{label:'Profile approved · Learning unavailable',step:2,sub:'Approved · Learning unavailable',tone:'waiting',next:'Book your exam. Contact your RM to restore learning access.',cta:'Book NISM exam',hint:'Opens NISM',date:'Approved on',dateValue:'3 Nov 2026',rm:'Learning is unavailable. Connect with your RM for course-access assistance.',info:'Your profile is approved, but learning information is unavailable. Missing activity has not been counted as zero.',course:null,mocks:null},
+scheduled:{label:'Exam booked · Details available',step:3,sub:'Exam booked',tone:'info',next:'Prepare for 18 Nov. Check your booking and centre on NISM.',cta:'View exam booking',hint:'Opens NISM',date:'Exam date',dateValue:'18 Nov 2026',rm:'Your RM can assist with exam details and preparation questions.',info:'Your upcoming sitting is confirmed. Continue learning and take a mock to check your preparation.',course:62.5,mocks:4},
+result:{label:'Exam completed · Result pending',step:3,sub:'Awaiting result',tone:'waiting',next:'Check your result on NISM. We’ll update after the next sync.',cta:'Check NISM result',hint:'Opens NISM',date:'Exam date',dateValue:'20 Oct 2026',rm:'Contact your RM if you need help with a delayed result update.',info:'Your exam date has passed. A confirmed result has not been received yet.',course:82,mocks:5},
+failed:{label:'Exam result · Not cleared',step:3,sub:'Exam not cleared',tone:'danger',next:'Revise your preparation and book another exam attempt.',cta:'Book another attempt',hint:'Opens NISM',date:'Last exam',dateValue:'20 Oct 2026',rm:'Your RM can help you plan your next exam attempt.',info:'Your latest sitting was not cleared. Your profile remains approved; prepare and book a new sitting when ready.',course:82,mocks:5},
+absent:{label:'Exam result · Not appeared',step:3,sub:'Did not appear',tone:'danger',next:'Choose a new exam date on NISM.',cta:'Rebook NISM exam',hint:'Opens NISM',date:'Missed sitting',dateValue:'20 Oct 2026',rm:'Contact your RM if you need help rebooking your exam.',info:'Your last sitting is marked “Not appeared”. Your completed profile milestones are preserved.',course:62.5,mocks:4},
+rebooked:{label:'Exam rebooked · Previous attempt',step:3,sub:'Second attempt booked',tone:'info',next:'Prepare for your new sitting on 18 Nov.',cta:'View new booking',hint:'Opens NISM',date:'Next exam',dateValue:'18 Nov 2026',rm:'Your RM can guide you as you prepare for another attempt.',info:'Your next sitting is booked. Review your preparation and use mocks to track improvement.',course:82,mocks:5,history:true},
+cleared:{label:'Exam cleared · ARN next',step:4,sub:'Exam cleared',tone:'success',next:'Connect with your RM to begin your ARN application.',cta:'Connect with RM',action:'rm',hint:'Choose phone, WhatsApp or email',date:'Passed on',dateValue:'20 Oct 2026',rm:'Your next step is the ARN application. Your RM will help with the requirements and submission process.',info:'Your official NISM result is passed. Review your result on NISM and contact your RM for the ARN application.',course:100,mocks:5},
+applied:{label:'ARN application · Under review',step:5,sub:'ARN application submitted',tone:'waiting',next:'Ask your RM for an application update or any required documents.',cta:'Contact RM for update',action:'rm',hint:'Choose phone, WhatsApp or email',date:'Applied on',dateValue:'28 Oct 2026',rm:'Your RM can check application progress and help with additional document requests.',info:'Your ARN application has been submitted. Your RM can help you follow up; NISM does not manage the ARN application.',course:100,mocks:5},
+attached:{label:'ARN attached · Complete',step:6,sub:'ARN attached',tone:'success',next:'Connect with your RM to start your Wealthy partner journey.',cta:'Connect with RM',action:'rm',hint:'Choose phone, WhatsApp or email',date:'Attached on',dateValue:'4 Nov 2026',rm:'Your ARN is attached. Your RM can guide your next steps on Wealthy.',info:'Your NISM-to-ARN journey is complete. Your relationship manager can help you get started.',course:100,mocks:5},
+unknown:{label:'Unknown status',step:-1,sub:'Status unavailable',tone:'waiting'},notin:{label:'Not in programme',step:-1,sub:'Not enrolled',tone:'info'},error:{label:'Temporary loading error',step:-1,sub:'Unable to load',tone:'danger'}};
+
+// Stage and learning payloads remain independent. All records below are preview fixtures.
+const stageCopy={
+ added:['Your advisor journey has begun','Create your candidate profile to get started with NISM. Your onboarding RM can guide you through the requirements.'],
+ pending:['Your NISM profile is under review','Your profile has been submitted. You can keep learning while the review is in progress.'],
+ disapproved:['Your profile needs a few corrections','NISM has shared feedback on your documents. Review the details below before resubmitting.'],
+ approved:['You’re ready to book your NISM exam','Your candidate profile is approved. Choose a suitable date and test centre for your examination.'],
+ missing:['Your profile is approved','You can proceed with exam booking. Learning information is temporarily unavailable.'],
+ scheduled:['Your NISM exam is on the calendar','Your booking is confirmed. Open the details for your exam date, centre and attempt number.'],
+ result:['Your exam result is awaited','A confirmed result has not been received yet. Your journey will move ahead once the result is available.'],
+ failed:['Let’s prepare for your next attempt','This attempt wasn’t cleared. Your profile approval and completed learning are still in place.'],
+ absent:['Let’s find another exam date','Your last sitting is marked as not appeared. You can book a new sitting when you’re ready.'],
+ rebooked:['Your next exam attempt is booked','You have a fresh date to work towards. Your previous attempt is available in the details below.'],
+ cleared:['You’ve cleared your NISM exam','You’re ready for the next part of your advisor journey: applying for your ARN.'],
+ applied:['Your ARN application is in progress','Your application has been submitted. Your RM can help with updates and any additional documents.'],
+ attached:['Your ARN journey is complete','Your ARN is attached to Wealthy. Your RM will help you get started with the next steps.']
+};
+Object.entries(stageCopy).forEach(([key,[headline,description]])=>Object.assign(data[key],{headline,description}));
+data.bookingMissing={...data.scheduled,label:'Exam booked · Details unavailable',sub:'Booked · Details unavailable',tone:'waiting',headline:'Your booking is confirmed, details are pending',description:'We have your booked status, but the exam date and test centre could not be retrieved.',next:'Check the booking on NISM. Your RM can help if the details are still missing.',dateValue:null,rm:'Your RM can help you confirm the date and centre from your NISM booking.',noBookingDetails:true};
+data.retakeUnknown={...data.failed,label:'Another attempt needed · Result unavailable',sub:'Retake needed · Result unavailable',tone:'waiting',headline:'Check your result before planning a retake',description:'Your journey indicates another attempt is needed, but the official result details are unavailable.',next:'Verify your result on NISM, then speak with your RM about the next attempt.',cta:'Check NISM result',noBookingDetails:true,rm:'Your RM can help verify the result and guide your next attempt.'};
+const fallbackCopy={
+ unknown:{label:'Journey status unavailable',sub:'Status unavailable',headline:'We’re checking your journey status',description:'We can’t confirm your current stage. Any available learning progress is shown below.',next:'Continue preparing, or contact your RM to confirm your next step.',cta:'Connect with RM',action:'rm',tone:'waiting'},
+ error:{label:'NISM API error',sub:'Unable to fetch status',headline:'Your learning can continue',description:'We couldn’t fetch your latest NISM status. This does not reset your progress.',next:'Try fetching your status again, or contact your RM if the problem continues.',cta:'Try again',action:'retry',tone:'waiting'},
+ empty:{label:'NISM API · Empty response',sub:'Status unavailable',headline:'Your NISM details aren’t available yet',description:'No journey details were returned. We haven’t assumed a stage or changed your progress.',next:'Try again, or ask your RM to help confirm your NISM details.',cta:'Try again',action:'retry',tone:'waiting'},
+ credentials:{label:'NISM login · Incorrect credentials',sub:'Login needs attention',headline:'We couldn’t verify your NISM login',description:'NISM reported an issue with your login details. Your learning information is still available.',next:'Connect with your RM for help checking your NISM login details.',cta:'Connect with RM',action:'rm',tone:'danger'},
+ allUnavailable:{label:'Journey and learning · Unavailable',sub:'Information unavailable',headline:'We’re unable to load your progress',description:'Journey and learning details are temporarily unavailable. Your progress has not been reset.',next:'Try again, or contact your RM for assistance.',cta:'Try again',action:'retry',tone:'waiting'},
+ notin:{label:'Not in programme · Not enrolled',sub:'Not enrolled',headline:'Start your NISM journey',description:'You’re not currently enrolled in the programme.',next:'Speak with your onboarding RM about joining and the steps to get started.',cta:'Connect with RM',action:'rm',tone:'info'}
+};
+Object.entries(fallbackCopy).forEach(([key,value])=>{data[key]={...value,step:-1,course:key==='allUnavailable'||key==='notin'?null:62.5,mocks:key==='allUnavailable'||key==='notin'?null:4,rm:key==='credentials'?'Your RM can help you check your NISM login details and resolve the access issue.':'Your RM can help confirm your journey status and guide your next step.'}});
+const scenarioOrder=['added','pending','disapproved','approved','missing','scheduled','bookingMissing','result','failed','retakeUnknown','absent','rebooked','cleared','applied','attached','unknown','error','empty','credentials','allUnavailable','notin'];
+const milestones=['Programme started','NISM profile created','NISM profile approved','NISM exam','Exam cleared','ARN application submitted','ARN attached'];
+function resolveJourney(response){
+ if(response?.code==='INVALID_CREDENTIALS')return 'credentials';
+ if(response?.error || response?.ok===false)return 'error';
+ if(response?.enrolled===false)return 'notin';
+ if(!response || !response.journey || (typeof response.journey==='object' && !Object.keys(response.journey).length))return 'empty';
+ const key=response.journey.status;
+ return scenarioOrder.includes(key)&&data[key].step>=0?key:'unknown';
+}
+function getLearning(state){
+ if(state.course===null)return {available:false,progress:null,best:null,latest:null,mocks:null,practice:null,questions:null,accuracy:null,latestDate:null,modules:null};
+ const hasMocks=state.mocks>0;
+ return {available:true,progress:state.course,best:hasMocks?78:null,latest:hasMocks?72:null,mocks:state.mocks,practice:hasMocks?15:0,questions:hasMocks?450:0,accuracy:hasMocks?74.2:null,latestDate:hasMocks?'12 Oct 2026':null,modules:Math.floor(state.course/100*8)};
+}
+function stageFields(key){
+ const d=data[key];
+ if(d.step<0)return [['Source','NISM journey status'],['Learning data',key==='allUnavailable'?'Unavailable':'Separate from journey status']];
+ const f=[[d.date,d.noBookingDetails?'Unavailable':d.dateValue]];
+ if(d.step===0)f.push(['Advisor','Aditya Agarwal'],['Enrolment ID','WAP-2026-1048']);
+ if(d.step===1)f.push(['NISM email','partner@example.com']);
+ if(d.step===3)f.push(['Test centre',d.noBookingDetails?'Unavailable':'Bengaluru · Demo centre'],['Attempt',d.noBookingDetails?'Not confirmed':key==='rebooked'?'2nd attempt':'1st attempt']);
+ if(d.step===2)f.push(['NISM email','partner@example.com']);
+ if(d.step>=4)f.push(['NISM email','partner@example.com']);
+ return f;
+}
+data.rebooked.previousAttempts=[{attempt:1,date:'20 Oct 2026',certification:'NISM Series V-A',result:'Not cleared'}];
+function examHistory(key){
+ return data[key].previousAttempts || [];
+}
