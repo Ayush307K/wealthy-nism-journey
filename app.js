@@ -28,6 +28,7 @@ function render(){const key=select.value,d=data[key],learning=getLearning(d),fal
 }
 // Reuse the same content nodes in both layouts so values and actions never diverge.
 function applyVariation(key){
+ if(document.body.classList.contains('dashboard')){applyDashboard(key);return;}
  const layout=document.querySelector('.layout');
  layout.classList.toggle('variation-two',variation==='2');
  document.querySelectorAll('[data-variation]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variation===variation)));
@@ -56,6 +57,25 @@ function applyVariation(key){
  const toggle=layout.querySelector('#toggle');
  toggle.querySelector('span').textContent=expanded?'Hide learning details':'View learning details';
 }
+function applyDashboard(key){
+ const root=document.querySelector('#app'),layout=root.querySelector('.layout'),d=data[key];
+ const header=document.createElement('header');header.className='journey-header';
+ header.innerHTML='<div class="journey-title"><span class="journey-icon" aria-hidden="true">◇</span><div><h2>Your ARN journey</h2><p>From enrolment to an attached ARN</p></div></div>';
+ const toggle=layout.querySelector('#toggle');
+ if(toggle){header.append(toggle);toggle.querySelector('span').textContent=expanded?'Hide details':'View details';}
+ const badge=layout.querySelector('.eyebrow');badge.classList.add('journey-status');header.querySelector('.journey-title>div').append(badge);
+ const stepper=root.querySelector('.steps'),mock=layout.querySelector('.mock-summary'),next=layout.querySelector('.next'),rm=layout.querySelector('.rm-card'),details=layout.querySelector('.details'),course=layout.querySelector('.course-card');
+ const bottom=document.createElement('div');bottom.className='journey-bottom';bottom.append(next,rm);
+ if(mock){const label=document.createElement('h3');label.textContent='NISM mock tests';mock.prepend(label);}
+ if(details){
+  const content=details.querySelector('.detail-content'),stage=content.querySelector('section');
+  stage.classList.add('current-stage');
+  const title=layout.querySelector('#standing-title'),intro=layout.querySelector('.intro');stage.prepend(title,intro);
+  if(course)content.insertBefore(course,stage.nextSibling);
+  const warning=layout.querySelector('.access-warning');if(warning)next.prepend(warning);
+ }
+ layout.replaceChildren(header);if(stepper)layout.append(stepper);if(mock)layout.append(mock);layout.append(bottom);if(details)layout.append(details);
+}
 function setVariation(value){
  variation=value;
  const url=new URL(location.href);
@@ -64,7 +84,7 @@ function setVariation(value){
  render();
 }
 function fullContacts(){return ['phone','whatsapp','email'].filter(t=>t!==contact).map(t=>`<a href="${esc(contactHref(t))}" ${t==='whatsapp'?'target="_blank" rel="noopener"':''}>${t==='phone'?'Call: '+esc(config.phone):t==='email'?esc(config.email):'WhatsApp: '+esc(config.whatsapp)}</a>`).join('')}
-function setExpanded(value){expanded=value;const layout=document.querySelector('.layout');layout?.classList.toggle('expanded',value);const rmDetails=document.querySelector('.rm-expand');if(rmDetails)rmDetails.inert=!value;const details=document.querySelector('#journey-details');if(details)details.inert=!value;const toggle=document.querySelector('#toggle');if(toggle){toggle.setAttribute('aria-expanded',String(value));toggle.classList.remove('nudge');toggle.querySelector('span').textContent=variation==='2'?(value?'Hide learning details':'View learning details'):(value?'Hide details':'View details')}}
+function setExpanded(value){expanded=value;const layout=document.querySelector('.layout');layout?.classList.toggle('expanded',value);const rmDetails=document.querySelector('.rm-expand');if(rmDetails)rmDetails.inert=!value;const details=document.querySelector('#journey-details');if(details)details.inert=!value;const toggle=document.querySelector('#toggle');if(toggle){toggle.setAttribute('aria-expanded',String(value));toggle.classList.remove('nudge');toggle.querySelector('span').textContent=document.body.classList.contains('dashboard')?(value?'Hide details':'View details'):variation==='2'?(value?'Hide learning details':'View learning details'):(value?'Hide details':'View details')}}
 function bind(){document.querySelector('#toggle')?.addEventListener('click',()=>setExpanded(!expanded));document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.action;if(a==='rm'){setExpanded(true);document.querySelector('#rm-card').focus({preventScroll:true});document.querySelector('#rm-card').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}else if(a==='settings')openSettings();else if(a==='retry'){b.disabled=true;b.textContent='Checking…';setTimeout(()=>{b.disabled=false;b.textContent='Try again';retryMessage='This is a preview; no live API is connected. Choose another preview state to explore recovery.';const el=document.querySelector('#retry-message');el.textContent=retryMessage;el.classList.remove('hidden')},500)}}));document.querySelectorAll('[data-contact]').forEach(b=>b.addEventListener('click',()=>{contact=b.dataset.contact;document.querySelectorAll('[data-contact]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.contact===contact)));const a=document.querySelector('#rm-destination');a.href=contactHref(contact);a.textContent=contact==='whatsapp'?'Chat on WhatsApp':config[contact];if(contact==='whatsapp'){a.target='_blank';a.rel='noopener'}else{a.removeAttribute('target');a.removeAttribute('rel')}document.querySelector('#rm-full').innerHTML=fullContacts()}))}
 function openSettings(){Object.keys(config).forEach(k=>document.querySelector('#'+k).value=config[k]);document.querySelector('#link-error').textContent='';document.querySelector('#links').showModal()}
 document.querySelectorAll('[data-variation]').forEach(b=>b.onclick=()=>setVariation(b.dataset.variation));
