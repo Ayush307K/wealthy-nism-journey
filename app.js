@@ -77,9 +77,17 @@ function applyDashboard(key){
  if(expanded && details){
   const content=details.querySelector('.detail-content'),stage=content.querySelector('.current-stage');
   stage.prepend(badge);
+  header.querySelector('.journey-icon').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5-10-5Z"/><path d="M6 11v6c4 3 8 3 12 0v-6M22 9v7"/></svg>';
+  if(stepper){stepper.querySelectorAll('.step-dot').forEach(dot=>{if(!dot.closest('.done'))dot.textContent='•';});stepper.querySelectorAll('.you').forEach(el=>el.remove());}
+  toggle.querySelector('span').textContent='Hide Details';
+  if(key==='added')stage.querySelector('.fields')?.remove();
+  const explore=document.createElement('a');explore.className='explore-learning';explore.href='#journey-learning';explore.textContent='Explore More';stage.append(explore);
+  rm.classList.add('reference-rm');
+  rm.innerHTML=`<div class="reference-rm-person"><span class="reference-avatar">MS</span><div><strong>Mohammad Mohtasham Shaikh</strong><span>Your Relationship Manager</span></div></div><div class="reference-rm-contacts"><a href="${esc(contactHref('phone'))}">${svg('phone')}${esc(config.phone)}</a><a href="${esc(contactHref('email'))}">${svg('email')}${esc(config.email)}</a></div>`;
+
   const panel=document.createElement('div');panel.className='expanded-overview';
   panel.append(stage);if(mock)panel.append(mock);
-  const learning=document.createElement('div');learning.className='expanded-learning';
+  const learning=document.createElement('div');learning.className='expanded-learning';learning.id='journey-learning';
   if(course)learning.append(course);
   const activity=[...content.children].find(el=>el.tagName==='SECTION'&&!el.classList.contains('history'));
   if(activity){activity.classList.add('activity-strip');learning.append(activity);}
