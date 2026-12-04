@@ -3,3 +3,39 @@
 @media(max-width:1200px){.dashboard-nav{width:180px}.dashboard-nav .brand{font-size:25px;padding:18px}.nav-item{padding:16px 20px}.dashboard-header{margin-left:180px}.dashboard main{margin-left:180px;padding:20px}.header-icon{display:none}.dashboard .mock-summary{gap:15px}.dashboard .mock-summary>div:first-of-type{gap:10px}.dashboard .mock-summary h3{padding-right:12px}.dashboard .mock-summary .subtle{padding-left:10px;margin-left:0}.dashboard .next{display:block}.dashboard .next .actions{margin-top:12px}.dashboard .details .detail-content{grid-template-columns:1fr 1fr}.dashboard .current-stage{grid-column:1/-1}.aum-totals{gap:20px}.aum-totals strong{font-size:23px}.dashboard .rm-destination{display:block}.header-tools>span:first-child{display:none}}
 @media(max-width:900px){.dashboard-nav{width:66px}.dashboard-nav .brand{font-size:0;padding:22px}.store{display:none}.nav-item{font-size:0;padding:18px 20px}.nav-item span{font-size:23px}.dashboard-header{margin-left:66px;padding:0 20px}.dashboard main{margin-left:66px}.dashboard .mock-summary{flex-wrap:wrap}.dashboard .score-context{width:100%}.dashboard .steps li{font-size:11px}.journey-bottom{grid-template-columns:1.2fr 1fr;gap:15px}.aum-overview{grid-template-columns:1fr}.aum-totals{justify-content:space-around}.lower-dashboard{grid-template-columns:1fr}.aum-tabs{gap:14px}.header-tools{gap:10px}}
 @media(max-width:600px){.dashboard-nav{display:none}.dashboard-header{margin-left:0;height:66px;padding:0 16px}.search-look{padding:10px}.search-look span{font-size:12px}.search-look kbd,.header-tools{display:none}.dashboard main{margin:0;padding:18px 12px}.dashboard-heading{align-items:flex-start}.dashboard-heading h1{font-size:16px}.dashboard-heading h1 span{display:block;margin-top:4px;font-size:12px}.dashboard .layout{padding:17px 14px;border-radius:15px}.journey-icon{display:none}.journey-title h2{font-size:18px}.journey-title p{font-size:12px}.journey-header{gap:8px}.dashboard .toggle{font-size:12px;padding:0 10px;min-height:34px;gap:5px}.dashboard .journey-status{flex-wrap:wrap;gap:5px}.dashboard .steps{margin:25px 0 18px}.dashboard .steps li{font-size:9px;padding:0 2px}.dashboard .steps li:before{left:calc(50% + 14px);right:calc(-50% + 14px)}.dashboard .mock-summary{gap:10px;padding:14px}.dashboard .mock-summary h3{width:100%;border:0;font-size:15px}.dashboard .metric-label{font-size:12px}.dashboard .mock-summary .score{font-size:22px}.dashboard .mock-summary .subtle{font-size:12px}.dashboard .score-context .text-link{font-size:13px}.journey-bottom{grid-template-columns:1fr;gap:12px}.dashboard .next{padding:15px}.dashboard .rm-card{padding:15px}.dashboard .rm-destination{display:inline-block}.dashboard .details .detail-content{grid-template-columns:1fr;padding:16px;gap:22px}.dashboard .current-stage{grid-column:auto}.aum-section>h2{font-size:18px}.aum-section>h2 span{font-size:13px}.aum-card{padding:16px}.aum-tabs{gap:13px;overflow:auto;font-size:13px}.aum-tabs span{padding:0 0 9px;white-space:nowrap}.aum-overview{margin:23px 0;gap:30px}.aum-totals{justify-content:space-between;gap:12px}.aum-totals p{font-size:12px;margin-bottom:10px}.aum-totals strong{font-size:21px}.category{padding:16px}.category h3{font-size:17px}.category-grid{gap:12px}.category-grid>div+div{padding-left:10px}.category-grid p{font-size:11px}.category-grid strong{font-size:17px}.category-grid small{font-size:10px}.summary-card{padding:20px 16px}.summary-card p{font-size:12px}.summary-card strong{font-size:20px}.dashboard footer{font-size:11px}}
+/* Detailed journey: stage and mock score, next action and RM, then a slim learning row. */
+.dashboard .expanded-overview{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(240px,1fr);gap:30px;margin:32px 0 26px;animation:journey-reveal .28s ease-out}
+.dashboard .expanded-overview .journey-status{margin-bottom:18px;font-size:14px}
+.dashboard .expanded-overview .badge{font-size:14px;padding:8px 12px}
+.dashboard .expanded-overview .current-stage h2{font-size:23px;margin:0 0 12px}
+.dashboard .expanded-overview .intro{font-size:16px;line-height:1.65;margin:0 0 20px}
+.dashboard .expanded-overview .current-stage>h3{display:block;background:#f8f9fb;margin:0;padding:18px 18px 4px;font-size:16px}
+.dashboard .expanded-overview .fields{background:#f8f9fb;padding:16px 18px;border-radius:0 0 12px 12px;margin:0;gap:18px}
+.dashboard .expanded-overview .stage-help{background:#f8f9fb;padding:14px 18px;margin:0;border-radius:0 0 12px 12px;font-size:14px;line-height:1.6}
+.dashboard .expanded-overview .mock-summary{display:block;margin:0;padding:24px;border-radius:16px;align-self:start}
+.dashboard .expanded-overview .mock-summary h3{border:0;padding:0;margin-bottom:24px;font-size:20px;white-space:normal}
+.dashboard .expanded-overview .mock-summary>div:first-of-type{display:block}
+.dashboard .expanded-overview .mock-summary .score{font-size:38px;margin:12px 0}
+.dashboard .expanded-overview .mock-summary .subtle{border:0;padding:0;margin:0;white-space:normal;font-size:14px}
+.dashboard .expanded-overview .score-context{display:block;border-top:1px solid #dce8f4;padding-top:18px;margin-top:20px}
+.dashboard .expanded-overview .score-context>.subtle{display:block;margin-bottom:12px;line-height:1.6}
+.dashboard .expanded-overview .score-context .text-link{white-space:normal}
+.dashboard .expanded .journey-bottom{margin-bottom:24px}
+.dashboard .expanded-learning{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(0,2.1fr);gap:24px;border-top:1px solid #e9e7ef;padding-top:20px;animation:journey-reveal .35s ease-out}
+.dashboard .expanded-learning .course-card{background:#f3f8ff;padding:16px 18px;border-radius:12px}
+.dashboard .expanded-learning .course-card h2{font-size:16px;margin:0 0 12px}
+.dashboard .expanded-learning .course-label{font-size:14px;margin:0 0 8px}
+.dashboard .expanded-learning .course-track{margin:0 0 10px}
+.dashboard .expanded-learning .course-card p{display:none}
+.dashboard .expanded-learning .course-card .text-link{font-size:14px}
+.dashboard .activity-strip{padding:12px 0;min-width:0}
+.dashboard .activity-strip h3{font-size:16px;margin:0 0 18px}
+.dashboard .activity-strip .learning-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0}
+.dashboard .activity-strip .learning-list>div:last-child{grid-column:auto}
+.dashboard .activity-strip .learning-list>div+div{border-left:1px solid #e8e6ed;padding-left:14px}
+.dashboard .activity-strip .learning-list dt{font-size:14px;line-height:1.4;min-height:40px}
+.dashboard .activity-strip .learning-list dd{font-size:16px;font-weight:700;margin-top:6px}
+.dashboard .activity-strip .learning-note{font-size:12px;margin:14px 0 0;color:#767180}
+@keyframes journey-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:1100px){.dashboard .expanded-learning{grid-template-columns:1fr}.dashboard .expanded-learning .course-card{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}.dashboard .expanded-learning .course-card h2{grid-row:1/3}.dashboard .expanded-learning .course-track{grid-column:2}.dashboard .expanded-learning .course-card .text-link{grid-column:1/-1}.dashboard .expanded-overview{gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr)}}
+@media(max-width:700px){.dashboard .expanded-overview{grid-template-columns:1fr;margin-top:24px}.dashboard .expanded-overview .current-stage h2{font-size:21px}.dashboard .expanded-overview .mock-summary{padding:20px}.dashboard .expanded-learning{gap:14px}.dashboard .activity-strip .learning-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.dashboard .activity-strip .learning-list>div+div{border:0;padding-left:0}.dashboard .activity-strip .learning-list dt{min-height:0}.dashboard .activity-strip .learning-list>div:last-child{grid-column:1/-1}.dashboard .expanded-learning .course-card{display:block}.dashboard .expanded-learning .course-card h2{margin-bottom:12px}}
