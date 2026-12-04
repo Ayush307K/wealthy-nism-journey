@@ -119,12 +119,13 @@ function needsCredentialHelp(record){
 function getLearning(state){
  const l=getPreviewLearning(state);
  // Questions and modules cannot be derived from practice sets or percentages.
- l.questions=state.questionsAttempted??null;l.modules=null;
+ l.questions=state.questionsSourceConfirmed===true?state.questionsAttempted??null:null;l.modules=null;
  if(state.learning)return {...l,...state.learning};
  return l;
 }
 function stageFields(key){
  const d=data[key];
+ if(d.fields)return d.fields;
  if(d.step<0)return [['Journey update','Not confirmed'],['Next step','Contact your RM']];
  const fields=[[d.date,d.noBookingDetails?'Unavailable':d.dateValue]];
  if(d.step===0)return [['Profile creation','Not started'],['Assistance','Onboarding RM']];
@@ -136,4 +137,62 @@ function stageFields(key){
   if(key==='retakeUnknown')fields.push(['Attendance','Not confirmed']);
  }
  return fields;
+}
+
+// Beta preview parity, verified in the Work browser on 4 Dec 2026.
+// Keep database edge cases separately; these fixtures do not contain live users.
+const betaPreviewStates={
+ 'programme-started':'added','profile-created':'profileCreated','profile-message':'profileMessage',
+ 'profile-approved':'approved','learning-unavailable':'missing','exam-booked':'scheduled',
+ 'exam-booked-no-details':'bookingMissing','result-pending':'result','exam-not-cleared':'failed',
+ 'result-unavailable':'retakeUnknown','exam-rebooked':'rebooked','exam-missed':'absent',
+ 'exam-cleared':'cleared','arn-applied':'applied','arn-attached':'attached','unknown-status':'unknown',
+ 'not-enrolled':'notin','load-error':'allUnavailable','no-team':'noTeam','loading':'loading'
+};
+data.profileCreated={...data.pending,label:'Profile created · No message',sub:'Profile created',headline:'Your NISM profile is created',description:'Your candidate profile is with NISM. You can keep learning in the meantime.',next:'Check your profile on NISM and keep preparing for your exam.',cta:'Check NISM profile',tone:'info'};
+data.profileMessage={...data.profileCreated,label:'Profile created · NISM message',description:'NISM could not approve your profile: the photograph is unclear and the signature is not legible. Upload corrected copies on NISM.'};
+Object.assign(data.added,{label:'Programme started'});
+Object.assign(data.scheduled,{description:'Your booking is confirmed. Keep your exam details handy as you prepare for your sitting.',next:'Continue preparing and check your booking and centre on NISM.'});
+Object.assign(data.result,{label:'Exam completed · Result pending',description:'Your exam date has passed. A confirmed result has not been received yet.'});
+Object.assign(data.failed,{label:'Another attempt needed · Retake'});
+Object.assign(data.retakeUnknown,{label:'Another attempt needed · Result unavailable',noBookingDetails:false});
+Object.assign(data.rebooked,{label:'Exam booked · Retry confirmed',description:'You have a fresh date to work towards. Review your preparation and practise mocks before your next sitting.',next:'Review your preparation and practise mocks before your next sitting.'});
+Object.assign(data.absent,{label:'Exam missed · Did not appear'});
+Object.assign(data.cleared,{label:'Exam cleared'});
+Object.assign(data.applied,{label:'ARN application submitted'});
+Object.assign(data.attached,{label:'ARN attached · Journey complete'});
+Object.assign(data.unknown,{label:'Journey in progress · Unknown status'});
+Object.assign(data.allUnavailable,{label:'Loading error · Unable to load'});
+data.noTeam={...data.scheduled,label:'Exam booked · No onboarding RM',noRM:true};
+data.loading={label:'Loading',step:-1,loading:true,course:null,mocks:null};
+const betaExamFields=(dateLabel,date,attempt=1)=>[[dateLabel,date],['Exam time','10:00 AM'],['Test centre','Bengaluru · Demo centre'],['Attempt',attempt]];
+for(const key of Object.values(betaPreviewStates))data[key].fields=[];
+for(const key of ['scheduled','noTeam'])data[key].fields=betaExamFields('Exam date','18 Nov 2026');
+data.bookingMissing.fields=[['Attempt',1]];
+data.result.fields=betaExamFields('Exam date','20 Oct 2026');
+for(const key of ['failed','retakeUnknown'])data[key].fields=betaExamFields('Last exam','20 Oct 2026');
+data.rebooked.fields=betaExamFields('Next exam','18 Nov 2026',3);
+data.absent.fields=betaExamFields('Missed sitting','20 Oct 2026');
+data.cleared.fields=[['Passed on','20 Oct 2026']];
+const additionalScenarios=scenarioOrder.filter(key=>!Object.values(betaPreviewStates).includes(key));
+scenarioOrder.splice(0,scenarioOrder.length,...Object.values(betaPreviewStates),...additionalScenarios);
+
+// Corrections requested after beta comparison. Explicit source statuses take
+// precedence over generic messages; missing data never implies pending or failure.
+Object.assign(data.profileMessage,{sub:'Profile disapproved',tone:'danger',headline:'Your profile needs a few corrections',next:'Correct your profile documents and resubmit on NISM. Your onboarding RM can help.',cta:'Correct NISM profile',feedback:'The photograph is unclear and the signature is not legible. Upload corrected copies on NISM.'});
+Object.assign(data.profileCreated,{sub:'Approval status unavailable',tone:'waiting',headline:'Check your profile approval status',description:'Your profile is created, but its approval status could not be confirmed.',next:'Check your profile status on NISM. You can continue preparing meanwhile.',cta:'Check profile status'});
+Object.assign(data.refunded,{sub:'Booking refunded'});
+Object.assign(data.credentialWarning,{sub:'Profile approved',description:'Your last confirmed profile status is approved. Your learning progress is preserved while we restore the NISM connection.'});
+data.zeroMock={...data.approved,label:'Learning · One mock with a valid zero score',mocks:1,learning:{best:0,latest:0,mocks:1}};
+data.pastExam={...data.scheduled,label:'Exam booked · Exam date passed',dateValue:'3 Dec 2026',examAt:'2026-12-03T23:59:59+05:30',fields:betaExamFields('Exam date','3 Dec 2026')};
+data.questionsVerified={...data.approved,label:'Learning · Verified questions attempted',questionsAttempted:170,questionsSourceConfirmed:true};
+scenarioOrder.push('zeroMock','pastExam','questionsVerified');
+// Future preview bookings keep upcoming and past-date scenarios separately testable.
+for(const key of ['scheduled','noTeam','rebooked','rescheduled']){
+ data[key].examAt='2026-12-18T10:00:00+05:30';data[key].dateValue='18 Dec 2026';
+ if(data[key].fields)data[key].fields=data[key].fields.map(([label,value])=>[label,value==='18 Nov 2026'?'18 Dec 2026':value]);
+}
+function getDisplayState(state,now=Date.now()){
+ if(state.examAt&&Date.parse(state.examAt)<now&&state.step===3&&['scheduled','noTeam','rebooked','rescheduled','pastExam'].some(key=>data[key]===state))return {...state,sub:'Exam date passed · Result not confirmed',tone:'waiting',headline:'Check your exam update',description:'Your booked exam date has passed. This does not confirm attendance or the outcome.',next:'Check your booking or official result on NISM. Your RM can help confirm the next step.',cta:'Check NISM result'};
+ return state;
 }
