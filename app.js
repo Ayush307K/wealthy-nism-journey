@@ -81,7 +81,6 @@ function applyDashboard(key){
   if(stepper){stepper.querySelectorAll('.step-dot').forEach(dot=>{if(!dot.closest('.done'))dot.textContent='•';});stepper.querySelectorAll('.you').forEach(el=>el.remove());}
   toggle.querySelector('span').textContent='Hide Details';
   if(key==='added')stage.querySelector('.fields')?.remove();
-  const explore=document.createElement('a');explore.className='explore-learning';explore.href='#journey-learning';explore.textContent='Explore More';stage.append(explore);
   rm.classList.add('reference-rm');
   rm.innerHTML=`<div class="reference-rm-person"><span class="reference-avatar">MS</span><div><strong>Mohammad Mohtasham Shaikh</strong><span>Your Relationship Manager</span></div></div><div class="reference-rm-contacts"><a href="${esc(contactHref('phone'))}">${svg('phone')}${esc(config.phone)}</a><a href="${esc(contactHref('email'))}">${svg('email')}${esc(config.email)}</a></div>`;
 
