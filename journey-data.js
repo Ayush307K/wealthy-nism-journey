@@ -196,3 +196,40 @@ function getDisplayState(state,now=Date.now()){
  if(state.examAt&&Date.parse(state.examAt)<now&&state.step===3&&['scheduled','noTeam','rebooked','rescheduled','pastExam'].some(key=>data[key]===state))return {...state,sub:'Exam date passed · Result not confirmed',tone:'waiting',headline:'Check your exam update',description:'Your booked exam date has passed. This does not confirm attendance or the outcome.',next:'Check your booking or official result on NISM. Your RM can help confirm the next step.',cta:'Check NISM result'};
  return state;
 }
+
+// Content audit: descriptions explain the recorded state; next steps carry the action.
+const auditedCopy={
+ added:{description:'Your programme has started. Your NISM profile still needs to be created.',next:'Create your NISM profile. Your onboarding RM can guide you.'},
+ pending:{description:'Your NISM profile has been submitted and is awaiting approval.',next:'Continue preparing while NISM reviews your profile.',cta:'Check profile status'},
+ profileCreated:{description:'Your NISM profile is created. Its approval status is unavailable.',next:'Check your profile status on NISM. You can continue learning meanwhile.'},
+ profileUnknown:{description:'Your NISM profile is created. Its approval status is unavailable.',next:'Check your profile status on NISM. You can continue learning meanwhile.',fields:[]},
+ profileMessage:{description:'NISM has disapproved your profile. The available feedback is shown below.',next:'Correct your profile and resubmit on NISM. Your RM can help.'},
+ disapproved:{description:'NISM has disapproved your profile. Rejection feedback is unavailable here.',next:'Review the feedback on NISM, correct your profile and resubmit. Your RM can help.',fields:[]},
+ approved:{description:'Your NISM profile is approved. An exam booking is not recorded yet.'},
+ missing:{description:'Your NISM profile is approved. Learning data is currently unavailable.',next:'Book your exam on NISM. Ask your RM for help with the missing learning update.',rm:'Your RM can help check why learning data is unavailable.'},
+ scheduled:{description:'Your exam booking is confirmed. The recorded details are shown below.',next:'Check your booking on NISM and continue preparing.'},
+ noTeam:{description:'Your exam booking is confirmed. The recorded details are shown below.',next:'Check your booking on NISM and continue preparing.'},
+ bookingMissing:{headline:'Your exam details are unavailable',description:'Your exam is marked booked, but the date and test centre are unavailable.',next:'Check your admission ticket on NISM. Your RM can help confirm the details.'},
+ result:{label:'Exam date passed · Result unavailable',headline:'Your exam result is unavailable',description:'Your exam date has passed. Attendance and the official result are not confirmed.',next:'Check your official result on NISM. Your RM can help if it is unavailable.'},
+ retakeUnknown:{label:'Exam completed · Outcome unconfirmed',description:'The exam is marked completed, but attendance and the result are unavailable.',next:'Check your official result before deciding your next step.',rm:'Your RM can help confirm the official exam outcome.'},
+ failed:{description:'Your latest exam attempt was not cleared.',next:'Review your preparation and book another attempt on NISM.'},
+ absent:{description:'Your last exam sitting is recorded as not appeared.',next:'Choose a new exam date on NISM.'},
+ rebooked:{description:'Another exam attempt is booked. The new booking details are shown below.',next:'Check your new booking and continue preparing.'},
+ rescheduled:{description:'Your exam booking has been rescheduled. The updated details are shown below.',next:'Check the updated date and centre on NISM.',fields:betaExamFields('Exam date','18 Dec 2026')},
+ refunded:{description:'Your exam booking is marked refunded. This does not confirm an exam result.',next:'Check the booking on NISM. Speak with your RM before booking again.',fields:[]},
+ cleared:{description:'Your official NISM result is passed. An ARN application is not recorded yet.'},
+ applied:{description:'Your ARN application is recorded as submitted.',next:'Contact your RM for an application update or any document requests.'},
+ attached:{description:'Your ARN is attached to Wealthy.',next:'Connect with your RM for your next steps as a Wealthy partner.'},
+ unknown:{headline:'Your journey status is unavailable',description:'We can’t confirm your current stage. Available learning data is shown separately.',next:'Contact your RM to confirm your next step. You can continue learning meanwhile.'},
+ empty:{headline:'Your journey details are unavailable',description:'No journey details are available. Your current stage cannot be confirmed.',next:'Try again, or ask your RM to check your journey details.',fields:[]},
+ error:{headline:'Your journey status could not be loaded',description:'The latest NISM status could not be loaded. Available learning data is shown separately.',next:'Try again, or contact your RM if the issue continues.',fields:[]},
+ credentials:{sub:'NISM connection needs attention',description:'Your NISM login could not be verified. Available learning data is shown separately.',next:'Connect with your RM for help with your NISM login.',fields:[]},
+ credentialWarning:{headline:'Your last confirmed profile is approved',description:'Your last confirmed NISM profile status is approved. Newer updates are unavailable.',next:'Check your current profile status on NISM before booking.',cta:'Check profile status',fields:[]},
+ verification:{description:'The profile and exam information do not agree, so the current stage cannot be confirmed.',next:'Ask your RM to verify your journey status before proceeding.',fields:[]},
+ allUnavailable:{description:'Journey and learning data could not be loaded.',next:'Try again, or contact your RM for help.'},
+ notin:{next:'Speak with your RM about joining the programme.'}
+};
+Object.entries(auditedCopy).forEach(([key,copy])=>Object.assign(data[key],copy));
+for(const key of ['zeroMock','questionsVerified'])Object.assign(data[key],{description:data.approved.description,next:data.approved.next});
+// Keep unused legacy copy from drifting from the text rendered on screen.
+Object.values(data).forEach(state=>{if(!state.loading)state.info=state.description;});
