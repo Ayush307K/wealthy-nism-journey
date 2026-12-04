@@ -179,7 +179,7 @@ scenarioOrder.splice(0,scenarioOrder.length,...Object.values(betaPreviewStates),
 
 // Corrections requested after beta comparison. Explicit source statuses take
 // precedence over generic messages; missing data never implies pending or failure.
-Object.assign(data.profileMessage,{sub:'Profile disapproved',tone:'danger',headline:'Your profile needs a few corrections',next:'Correct your profile documents and resubmit on NISM. Your onboarding RM can help.',cta:'Correct NISM profile',feedback:'The photograph is unclear and the signature is not legible. Upload corrected copies on NISM.'});
+Object.assign(data.profileMessage,{description:'NISM has requested corrections to your profile. Review the feedback below before resubmitting.',rm:'Your RM can help you review the corrected documents before resubmission.',sub:'Profile disapproved',tone:'danger',headline:'Your profile needs a few corrections',next:'Correct your profile documents and resubmit on NISM. Your onboarding RM can help.',cta:'Correct NISM profile',feedback:'The photograph is unclear and the signature is not legible. Upload corrected copies on NISM.'});
 Object.assign(data.profileCreated,{sub:'Approval status unavailable',tone:'waiting',headline:'Check your profile approval status',description:'Your profile is created, but its approval status could not be confirmed.',next:'Check your profile status on NISM. You can continue preparing meanwhile.',cta:'Check profile status'});
 Object.assign(data.refunded,{sub:'Booking refunded'});
 Object.assign(data.credentialWarning,{sub:'Profile approved',description:'Your last confirmed profile status is approved. Your learning progress is preserved while we restore the NISM connection.'});
