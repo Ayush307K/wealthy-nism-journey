@@ -1,43 +1,34 @@
-# Wealthy ARN Journey
+# ARN journey prototype · API revision 9 December 2026
 
-Static interactive prototype following the supplied Lovable ARN journey design.
+Run `python3 -m http.server 8139 --bind 127.0.0.1` from this directory. Open http://127.0.0.1:8139/ . This is a separate local version; the previous prototype is preserved.
 
-## Preview
+37 selectable scenarios cover the eight API statuses, profile approval substates, exam outcomes, refunds/reschedules, learning conditions, errors and empty states. The independent connection, Academy launch and team controls allow additional combinations. The clock is fixed to 9 December 2026 for reproducible past/future tests.
 
-Serve this folder with `python3 -m http.server 8127`. GitHub Pages publishes the root of the main branch.
-Select a preview state to inspect 21 journey and fallback scenarios.
+## Contract boundaries
 
-## Information hierarchy
+- No backend changes or live API calls. All overview records are anonymous sample fixtures. The RM contact details are the sample contact previously supplied by the product owner.
+- New documented fields: profile.status/feedback, nism_connection.status, exams[].state/reschedule_count/original_date.
+- NISM buttons open the product-owner-supplied https://cert.nism.ac.in/ portal, not a fabricated deep link.
+- Academy buttons simulate the documented no-body POST launch flow. A successful preview explains that production must mint and immediately open a fresh single-use URL. No hardcoded Academy bypass, fabricated ticket or unsupported destination parameter.
+- Missing overview data does not imply invalid credentials or non-enrolment. A documented 404 hides the journey module. Other failures offer retry without pretending recovery occurred.
+- Connection warnings preserve the stage, exams and learning data. Generic backend messages cannot override explicit outcomes or disapproval feedback.
+- Unknown exam outcomes never imply failure, including after the seven-day grace period. Calendar dates use Asia/Kolkata and raw portal time remains separate.
+- Refunds are excluded from displayed attempts; an older refund does not replace a current booking. Previous exam history is not displayed.
+- Recorded answered mocks with omitted scores use the developer-confirmed zero fallback. Missing practice accuracy remains unavailable; no unsupported inference is made.
+- Course progress does not advance the journey. Questions attempted, modules, official exam marks, profile dates, NISM email and ARN number are excluded because the revised partner contract does not expose them.
+- Team members follow numeric sequence; actions require supplied phone/email. No WhatsApp capability is inferred. Missing team uses a clearly labelled support-flow preview, not an invented contact. The onboarding specialist is omitted after ARN attachment.
+- Profile creation assistance goes to RM based on the documented operating-team flow. The final business wording can be confirmed with Operations.
 
-- Best mock score is the main metric; mock count is directly below it.
-- Course progress lives in the smaller blue sidebar card.
-- A status badge and stage-specific next action appear once in the main card.
-- Expanded details add stage metadata, learning activity, and prior official attempts only when present.
-- RM contact tabs show one destination at a time; expansion adds the other contact methods and relevant guidance.
-- The card keeps its width when expanded. Reduced motion and keyboard navigation are supported.
+## Validation
 
-## Data and fallback behaviour
+`node model.test.mjs` tests state coverage and edge cases. All 37 scenarios were exercised in the browser at desktop width with no console errors or page overflow. Expanded and collapsed widths matched. Also checked 390px mobile layout, Academy success/409/404 handling and valid zero scores. This is a prototype, not an authenticated production integration.
 
-All records are sample fixtures, including dates and learning metrics. No production API is connected.
-`resolveJourney` classifies explicit invalid credentials, API errors, empty responses, explicit non-enrolment and unknown statuses. Empty data is never interpreted as a password failure or non-enrolment.
-Learning information is kept separately from journey status. Unavailable metrics use a dash rather than zero. The retry button demonstrates the interaction and explains that a live request is not connected; it does not fabricate recovery.
-Previous attempts are read from `previousAttempts` and can be supplied at any stage. Mock tests are not mixed into the official exam history.
+Files: `model.mjs` contains the pure display mapping, `fixtures.mjs` the sample responses, `app.mjs` the UI interactions, and `prototype.css` the journey layout. Existing dashboard styles and shell are retained.
 
-## Destinations
+## Published preview
 
-NISM actions open https://cert.nism.ac.in/ . Course and mock actions open https://academy.wealthy.in/course/nism-series-va . RM contact details are supplied by the requester. Link settings are stored only in the current browser.
+https://ayush307k.github.io/wealthy-nism-journey/
 
-## Files
+Previous prototype: https://ayush307k.github.io/wealthy-nism-journey/previous-prototype/
 
-- `index.html`: page shell
-- `styles.css`: responsive layout and motion
-- `journey-data.js`: demo fixtures and data classification
-- `app.js`: rendering and interactions
-
-Production integration should replace the fixtures, map the actual API status contract, wire retry to the API request, and use independent authenticated learning and assigned-RM data. Do not infer exam attendance or failure from dates or missing data.
-
-## Design variations
-
-The page defaults to the preserved Variation 1. Use the top switch or `?variation=2` to open Variation 2.
-
-Variation 2 shows stage details upfront in the centre, moves the best mock score and mocks taken to the blue sidebar card, and places course progress and learning activity in two horizontal cards inside the expansion. The same content nodes and actions are reused without duplicate metrics. Changing variation preserves the selected journey state and expansion state.
+GitHub Pages publishes the root of the main branch.
